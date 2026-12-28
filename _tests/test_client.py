@@ -152,6 +152,16 @@ class TestParseResponse:
         assert response.result == [{"name": "Miracle-"}]
 
     @staticmethod
+    def test_none_records_dropped() -> None:
+        """Verify None entries (as served by the team-template endpoints) are dropped from the result."""
+        api = MockApi(httpx2.Response(200, json={"result": [None, {"template": "teamliquid"}, None]}))
+
+        with api.client() as client:
+            response = client.get("teamtemplate", {"wiki": "dota2", "template": "teamliquid"})
+
+        assert response.result == [{"template": "teamliquid"}]
+
+    @staticmethod
     def test_response_with_warnings() -> None:
         """Verify warnings from API body are forwarded."""
         api = MockApi(httpx2.Response(200, json={"result": [], "warning": ["deprecated field"]}))

@@ -263,7 +263,7 @@ class LiquipediaClient:
             raise ApiError("; ".join(str(e) for e in error_list))
 
         return ApiResponse(
-            result=body.get("result", []),
+            result=[record for record in body.get("result", []) if record is not None],
             warnings=body.get("warning", []),
         )
 
