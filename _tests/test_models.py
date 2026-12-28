@@ -27,7 +27,6 @@ from liquipydia import (
     Tournament,
     Transfer,
 )
-from liquipydia._models import _LpdbModel, _TeamTemplateBase
 
 # All 16 public model classes.
 ALL_MODELS = [
@@ -49,34 +48,18 @@ ALL_MODELS = [
     Transfer,
 ]
 
+# Models built on the common LPDB record fields (all but the team templates).
+STANDARD_MODELS = [m for m in ALL_MODELS if m not in (TeamTemplate, TeamTemplateList)]
 
-# === Base Model ===
+
+# === Common LPDB Fields ===
 
 
-class TestLpdbModel:
-    """Tests for the _LpdbModel base class."""
-
-    @staticmethod
-    def test_accepts_common_fields() -> None:
-        """Verify common fields are parsed correctly."""
-        model = _LpdbModel.model_validate({"pageid": 123, "pagename": "Foo", "namespace": 0, "wiki": "dota2"})
-        assert model.pageid == 123
-        assert model.pagename == "Foo"
-        assert model.namespace == 0
-        assert model.wiki == "dota2"
-
-    @staticmethod
-    def test_all_fields_optional() -> None:
-        """Verify the model can be constructed with no arguments."""
-        model = _LpdbModel.model_validate({})
-        assert model.pageid is None
-        assert model.pagename is None
-
-    @staticmethod
-    def test_allows_extra_fields() -> None:
-        """Verify unknown fields are preserved (extra='allow')."""
-        model = _LpdbModel.model_validate({"pageid": 1, "unknown_field": "hello"})
-        assert model.unknown_field == "hello"  # type: ignore[attr-defined]
+@pytest.mark.parametrize("model_cls", STANDARD_MODELS, ids=lambda m: m.__name__)
+def test_accepts_common_fields(model_cls: type[BaseModel]) -> None:
+    """Verify every standard model parses the fields shared by all LPDB records."""
+    common = {"pageid": 123, "pagename": "Foo", "namespace": 0, "wiki": "dota2"}
+    assert model_cls.model_validate(common).model_dump(include=set(common)) == common
 
 
 # === All Models: Construction ===
@@ -292,17 +275,15 @@ class TestTeamTemplateModels:
     """Tests for the TeamTemplate and TeamTemplateList class hierarchy."""
 
     @staticmethod
-    def test_not_lpdb_model_subclass() -> None:
-        """Verify team template models do not inherit from _LpdbModel."""
-        assert not issubclass(TeamTemplate, _LpdbModel)
-        assert not issubclass(TeamTemplateList, _LpdbModel)
-        assert issubclass(TeamTemplate, _TeamTemplateBase)
-        assert issubclass(TeamTemplateList, _TeamTemplateBase)
+    def test_share_fields() -> None:
+        """Verify both team template models declare the same field set."""
+        assert TeamTemplate.model_fields.keys() == TeamTemplateList.model_fields.keys()
 
     @staticmethod
-    def test_no_pageid_field() -> None:
-        """Verify team template models do not have pageid or wiki as declared fields."""
-        assert {"pageid", "wiki"}.isdisjoint(TeamTemplate.model_fields)
+    @pytest.mark.parametrize("model_cls", [TeamTemplate, TeamTemplateList], ids=lambda m: m.__name__)
+    def test_no_common_lpdb_fields(model_cls: type[BaseModel]) -> None:
+        """Verify team template models do not declare the fields shared by standard LPDB records."""
+        assert {"pageid", "namespace", "objectname", "wiki"}.isdisjoint(model_cls.model_fields)
 
 
 # === Exports ===
