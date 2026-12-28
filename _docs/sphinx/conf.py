@@ -1,5 +1,11 @@
 """Sphinx configuration for the liquipydia documentation."""
 
+# Standard library
+from typing import Any
+
+# Third-party
+from sphinx.application import Sphinx
+
 # -- Project information -----------------------------------------------------
 
 project = "liquipydia"
@@ -59,7 +65,6 @@ intersphinx_mapping = {
 html_theme = "furo"
 html_title = "liquipydia"
 html_static_path = ["_static"]
-html_favicon = "_static/database-search.svg"
 
 html_theme_options = {
     "source_repository": "https://github.com/Dyl-M/liquipydia",
@@ -99,3 +104,22 @@ source_suffix = {
     ".rst": "restructuredtext",
     ".md": "markdown",
 }
+
+# -- Build hooks -------------------------------------------------------------
+
+_FAVICONS = {
+    "_static/database-search.svg": "",
+    "_static/database-search-dark.svg": ' media="(prefers-color-scheme: dark)"',
+}
+
+
+def _add_favicons(_app: Sphinx, _pagename: str, _templatename: str, context: dict[str, Any], _doctree: object) -> None:
+    """Add the favicon links, the dark one last so it wins when the browser prefers a dark color scheme."""
+    for path, media in _FAVICONS.items():
+        link = f'<link rel="icon" type="image/svg+xml" href="{context["pathto"](path, 1)}"{media}>'
+        context["metatags"] = context.get("metatags", "") + link
+
+
+def setup(app: Sphinx) -> None:
+    """Register the documentation build hooks."""
+    app.connect("html-page-context", _add_favicons)

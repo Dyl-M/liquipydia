@@ -38,19 +38,19 @@ Changelog = "https://github.com/Dyl-M/liquipydia/blob/main/CHANGELOG.md"
 [dependency-groups]
 dev = [
     { include-group = "test" },
-    "ruff==0.17.3",
+    "ruff==0.17.6",
     "mypy==2.4.1",
 ]
 test = [
     "pytest==9.2.0",
-    "coverage==7.17.0",
+    "coverage==7.17.5",
 ]
 docs = [
     "furo==2025.12.19",
-    "myst-parser==5.1.0",
+    "myst-parser==5.2.0",
     "sphinx==9.1.1",
     "sphinx-autobuild==2025.8.25",
-    "sphinx-autodoc-typehints==3.17.4",
+    "sphinx-autodoc-typehints==3.17.7",
     "sphinx-copybutton==0.5.2"
 ]
 

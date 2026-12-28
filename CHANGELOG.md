@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-28
+
+### Changed
+
+- Docs: the light and dark favicon links are written by an `html-page-context` hook in `conf.py`, light first then
+  dark, so the dark icon applies in dark mode; `html_favicon` and the `extrahead` block of `_templates/page.html` are
+  removed
+- Tests: private helpers (`_LpdbModel`, `_TeamTemplateBase`, `_is_date_type`, `_resolve_version`) are covered through
+  the public API instead of being imported directly
+- Bump dev/test/docs groups via Dependabot (ruff 0.17.6, coverage 7.17.5, myst-parser 5.2.0,
+  sphinx-autodoc-typehints 3.17.7) and GitHub Actions (`github/codeql-action` v4.37.9 → v4.39.5)
+
+### Fixed
+
+- `ApiResponse.result` no longer contains the `None` entries that `/teamtemplate` and `/teamtemplatelist` mix into
+  their result list, so it matches its declared `list[dict[str, Any]]` type; filtering with `if record is not None`
+  before `model_validate()` is no longer needed
+
 ## [0.2.0] - 2026-11-11
 
 ### Added

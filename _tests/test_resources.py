@@ -2,8 +2,6 @@
 
 # Standard library
 from collections.abc import Callable
-import datetime as dt
-from typing import Any
 
 # Third-party
 import httpx2
@@ -32,7 +30,6 @@ from liquipydia import (
     TournamentsResource,
     TransfersResource,
 )
-from liquipydia._resources import _is_date_type
 
 ResourceCall = Callable[[LiquipediaClient], object]
 
@@ -303,6 +300,16 @@ def test_sent_params(endpoint: str, call: ResourceCall, expected: dict[str, str 
             id="query-date-function-on-number",
         ),
         pytest.param(
+            lambda client: client.players.list("rocketleague", query="year::pagename"),
+            "Date function 'year' in 'year::pagename' needs a date field",
+            id="query-date-function-on-string",
+        ),
+        pytest.param(
+            lambda client: client.players.list("rocketleague", query="year::extradata"),
+            "Date function 'year' in 'year::extradata' needs a date field",
+            id="query-date-function-on-dict",
+        ),
+        pytest.param(
             lambda client: client.players.list("rocketleague", query="sum :: earnings"),
             "Unknown query function 'sum '",
             id="query-spaces-around-separator",
@@ -322,23 +329,6 @@ def test_rejects_invalid_input(call: ResourceCall, message: str) -> None:
         call(client)
 
     assert api.requests == []
-
-
-@pytest.mark.parametrize(
-    ("annotation", "expected"),
-    [
-        pytest.param(dt.date, True, id="date"),
-        pytest.param(dt.datetime, True, id="datetime"),
-        pytest.param(dt.date | None, True, id="optional-date"),
-        pytest.param(dt.datetime | None, True, id="optional-datetime"),
-        pytest.param(int | None, False, id="optional-int"),
-        pytest.param(str, False, id="str"),
-        pytest.param(dict[str, Any] | None, False, id="optional-generic"),
-    ],
-)
-def test_is_date_type(annotation: object, expected: bool) -> None:
-    """Verify which model field annotations count as dates for the query date functions."""
-    assert _is_date_type(annotation) is expected
 
 
 # === Responses ===
