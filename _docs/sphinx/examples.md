@@ -243,8 +243,8 @@ omits both parameters from the request when they are `False` (the default).
 ## Team templates
 
 Team-template endpoints have a different signature — neither `conditions` nor `limit`/`offset`
-applies. Both endpoints occasionally return `None` entries mixed into `response.result`, so always
-filter before validating.
+applies. Both endpoints occasionally mix `None` entries into their raw result; the client drops them, so
+`response.result` only holds records.
 
 ### Single template lookup
 
@@ -254,8 +254,6 @@ from liquipydia import TeamTemplate
 response = client.team_templates.get("dota2", "teamliquid")
 
 for record in response.result:
-    if record is None:
-        continue
     template = TeamTemplate.model_validate(record)
     print(template.template, template.name, template.shortname)
 ```
@@ -276,8 +274,6 @@ from liquipydia import TeamTemplateList
 response = client.team_template_list.list("rocketleague")
 
 for record in response.result:
-    if record is None:
-        continue
     template = TeamTemplateList.model_validate(record)
     print(template.template, template.name)
 ```

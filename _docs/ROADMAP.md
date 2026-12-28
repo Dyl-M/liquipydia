@@ -147,8 +147,8 @@ First PyPI release covering the full LPDB v3 surface.
 - [x] Loosen runtime dependency ranges (`httpx >=0.28,<1`, `pydantic >=2.13,<3`) so consumers can resolve a single
   shared version alongside their other deps; `lint-and-test.yml` runs the test suite against both `highest` and
   `lowest-direct` resolutions
-- [x] Theme-aware Lucide favicon for the docs site (`database-search.svg` light + `-dark.svg`, wired through
-  `html_favicon` in `conf.py` and a `prefers-color-scheme: dark` `<link>` in `_templates/page.html`)
+- [x] Theme-aware Lucide favicon for the docs site (`database-search.svg` light + `-dark.svg`, linked by an
+  `html-page-context` hook in `conf.py`, the dark one with `prefers-color-scheme: dark`)
 - [x] conda-forge package — recipe merged via `conda-forge/staged-recipes#33215` (first conda release v0.1.2, skipping
   the v0.1.1 User-Agent regression so the first conda release shipped clean). Now installable with
   `conda install -c conda-forge liquipydia`; the feedstock auto-rebuilds on PyPI releases via `regro-cf-autotick-bot`
@@ -166,6 +166,13 @@ First PyPI release covering the full LPDB v3 surface.
 - [x] Project banner (README, docs index) and social preview
 - [x] conda-forge feedstock: replace `httpx >=0.28,<1` with `httpx2 >=2.16,<3` in the `run` requirements (manual, the
   version bot does not change dependencies); done on the bot's 0.2.0 PR (`conda-forge/liquipydia-feedstock#1`)
+
+## v0.2.1 — Team-template `None` entries
+
+- [x] Drop the `None` entries `/teamtemplate` and `/teamtemplatelist` mix into their results, so `ApiResponse.result`
+  matches its `list[dict[str, Any]]` type
+- [x] Docs favicons written by a `conf.py` build hook (dark icon applies in dark mode)
+- [x] Tests cover private helpers through the public API
 
 ## Future / Out of scope for v1
 

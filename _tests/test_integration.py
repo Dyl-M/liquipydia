@@ -109,10 +109,9 @@ class TestIntegration:
             response = client.team_templates.get(_WIKI, "team liquid")
 
         assert isinstance(response, ApiResponse)
-        records = [r for r in response.result if r is not None]
-        assert len(records) > 0
+        assert len(response.result) > 0
 
-        TeamTemplate.model_validate(records[0])
+        TeamTemplate.model_validate(response.result[0])
 
     @staticmethod
     def test_team_template_list() -> None:
@@ -121,10 +120,9 @@ class TestIntegration:
             response = client.team_template_list.list(_WIKI)
 
         assert isinstance(response, ApiResponse)
-        records = [r for r in response.result if r is not None]
-        assert len(records) > 0
+        assert len(response.result) > 0
 
-        for record in records:
+        for record in response.result:
             TeamTemplateList.model_validate(record)
 
     @staticmethod
