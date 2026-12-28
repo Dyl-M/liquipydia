@@ -286,7 +286,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `.gitattributes` with LF line ending normalization
 - `CHANGELOG.md` (this file)
 
-[Unreleased]: https://github.com/Dyl-M/liquipydia/compare/v0.2.0...dev
+[Unreleased]: https://github.com/Dyl-M/liquipydia/compare/v0.2.1...dev
+
+[0.2.1]: https://github.com/Dyl-M/liquipydia/compare/v0.2.0...v0.2.1
 
 [0.2.0]: https://github.com/Dyl-M/liquipydia/compare/v0.1.2...v0.2.0
 
