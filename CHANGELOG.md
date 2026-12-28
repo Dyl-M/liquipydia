@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `ApiResponse.result` no longer contains the `None` entries that `/teamtemplate` and `/teamtemplatelist` mix into
+  their result list, so it matches its declared `list[dict[str, Any]]` type; filtering with `if record is not None`
+  before `model_validate()` is no longer needed
+
 ## [0.2.0] - 2026-11-11
 
 ### Added

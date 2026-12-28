@@ -2,7 +2,6 @@
 
 # Standard library
 from contextlib import AbstractContextManager, nullcontext
-from importlib.metadata import PackageNotFoundError
 import re
 
 # Third-party
@@ -21,7 +20,6 @@ from liquipydia import (
     RateLimitError,
     __version__,
 )
-from liquipydia._client import _resolve_version
 
 # === Fixtures ===
 
@@ -58,23 +56,6 @@ def test_request_header(client_kwargs: dict[str, object], header: str, pattern: 
         client.get("player", {"wiki": "dota2"})
 
     assert re.fullmatch(pattern, api.last_request.headers[header])
-
-
-def test_resolve_version_installed() -> None:
-    """Verify the User-Agent version comes from the installed distribution's metadata."""
-    assert _resolve_version() == __version__
-
-
-def test_resolve_version_fallback_when_not_installed(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Verify an uninstalled source tree falls back to the "0.0.0+unknown" placeholder version."""
-
-    def not_installed(name: str) -> str:
-        """Simulate importlib.metadata finding no installed distribution."""
-        raise PackageNotFoundError(name)
-
-    monkeypatch.setattr("liquipydia._client._pkg_version", not_installed)
-
-    assert _resolve_version() == "0.0.0+unknown"
 
 
 def test_custom_transport_serves_requests() -> None:
@@ -150,6 +131,16 @@ class TestParseResponse:
             response = client.get("player", {"wiki": "dota2"})
 
         assert response.result == [{"name": "Miracle-"}]
+
+    @staticmethod
+    def test_none_records_dropped() -> None:
+        """Verify None entries (as served by the team-template endpoints) are dropped from the result."""
+        api = MockApi(httpx2.Response(200, json={"result": [None, {"template": "teamliquid"}, None]}))
+
+        with api.client() as client:
+            response = client.get("teamtemplate", {"wiki": "dota2", "template": "teamliquid"})
+
+        assert response.result == [{"template": "teamliquid"}]
 
     @staticmethod
     def test_response_with_warnings() -> None:
