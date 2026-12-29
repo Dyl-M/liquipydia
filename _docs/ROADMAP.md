@@ -173,6 +173,8 @@ First PyPI release covering the full LPDB v3 surface.
   matches its `list[dict[str, Any]]` type
 - [x] Docs favicons written by a `conf.py` build hook (dark icon applies in dark mode)
 - [x] Tests cover private helpers through the public API
+- [x] conda-forge feedstock: bot's 0.2.1 PR (`conda-forge/liquipydia-feedstock#2`), version and hash only, no
+  dependency changes
 
 ## Future / Out of scope for v1
 
