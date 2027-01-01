@@ -10,8 +10,9 @@ from sphinx.application import Sphinx
 
 project = "liquipydia"
 author = "Dylan Monfret"
+# Sphinx replaces %Y with the build year
 # noinspection PyShadowingBuiltins
-copyright = "2026, Dylan Monfret @Dyl-M"
+copyright = "2026-%Y, Dylan Monfret @Dyl-M"
 
 # -- General configuration ---------------------------------------------------
 
